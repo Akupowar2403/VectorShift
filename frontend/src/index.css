@@ -1,0 +1,362 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #000000;
+  color: #e2e8f0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* make the reactflow wrapper transparent so aurora shows through */
+.react-flow__renderer,
+.react-flow__pane {
+  background: transparent !important;
+}
+
+/* ── Toolbar ── */
+.vs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #0d0d0d;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.vs-toolbar-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #4a5568;
+  margin-right: 6px;
+}
+
+.vs-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255,255,255,0.08);
+  margin: 0 4px;
+}
+
+.vs-clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.06);
+  transition: background 0.2s, transform 0.15s;
+  user-select: none;
+}
+
+.vs-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  transform: translateY(-1px);
+}
+
+.vs-clear-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Draggable Node Chip ── */
+.vs-drag-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  cursor: grab;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e2e8f0;
+  border: 1px solid color-mix(in srgb, var(--node-color) 25%, transparent);
+  background: color-mix(in srgb, var(--node-color) 6%, transparent);
+  transition: transform 0.15s, background 0.2s;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* top neon shimmer line */
+.vs-drag-node::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12.5%;
+  width: 75%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--node-color), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* bottom neon shimmer line */
+.vs-drag-node::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 12.5%;
+  width: 75%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--node-color), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.vs-drag-node:hover::before {
+  opacity: 1;
+}
+
+.vs-drag-node:hover::after {
+  opacity: 0.35;
+}
+
+.vs-drag-node:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--node-color) 3%, transparent);
+}
+
+.vs-drag-node:active {
+  cursor: grabbing;
+  transform: scale(0.97);
+}
+
+.vs-drag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Base Node ── */
+.vs-node {
+  background: #161616;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  min-width: 200px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.7);
+  color: #e2e8f0;
+  font-size: 13px;
+  overflow: visible;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.vs-node-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-left: 3px solid;
+  border-radius: 10px 10px 0 0;
+  background: #0d0d0d;
+}
+
+.vs-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.vs-node-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #cbd5e0;
+  flex: 1;
+}
+
+.vs-node-delete {
+  background: none;
+  border: none;
+  color: #4a5568;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-node-delete:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.vs-node-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Fields ── */
+.vs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-field label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #4a6080;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vs-input,
+.vs-select,
+.vs-textarea {
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-family: inherit;
+  padding: 5px 8px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.vs-input:focus,
+.vs-select:focus,
+.vs-textarea:focus {
+  border-color: #3b82f6;
+}
+
+.vs-select option {
+  background: #0f0f0f;
+}
+
+.vs-textarea {
+  resize: none;
+  overflow: hidden;
+  min-height: 50px;
+  line-height: 1.5;
+}
+
+/* ── Handles ── */
+.vs-handle.react-flow__handle {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #0f0f0f !important;
+  border: 2px solid #555555 !important;
+  transition: background 0.15s, transform 0.15s !important;
+}
+
+.vs-handle.react-flow__handle:hover {
+  background: #ffffff !important;
+  transform: scale(1.4) !important;
+}
+
+/* ── Submit area ── */
+.vs-submit-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: #0d0d0d;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  z-index: 2;
+}
+
+.vs-submit-btn {
+  padding: 10px 36px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity 0.15s, transform 0.12s, box-shadow 0.15s;
+  box-shadow: 0 4px 18px rgba(99,102,241,0.35);
+}
+
+.vs-submit-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(99,102,241,0.5);
+}
+
+.vs-submit-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── ReactFlow overrides ── */
+.react-flow__background {
+  background: transparent;
+}
+
+.react-flow__edge-path {
+  stroke: #3a3a3a;
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #888888;
+}
+
+.react-flow__controls {
+  background: #0f0f0f !important;
+  border: 1px solid #2a2a2a !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.react-flow__controls-button {
+  background: #0f0f0f !important;
+  border-bottom: 1px solid #2a2a2a !important;
+  fill: #555555 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #1a1a1a !important;
+  fill: #e2e8f0 !important;
+}
+
+.react-flow__minimap {
+  background: #0f0f0f !important;
+  border: 1px solid #2a2a2a !important;
+  border-radius: 8px !important;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(255,255,255,0.05) !important;
+}
+
+.react-flow__connection-path {
+  stroke: #6366f1;
+  stroke-width: 2;
+}
+
+.react-flow__attribution {
+  display: none;
+}
